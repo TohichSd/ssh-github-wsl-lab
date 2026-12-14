@@ -55,4 +55,8 @@ git rev-parse HEAD
 git ls-remote origin refs/heads/main
 ```
 
-`BatchMode=yes` исключает интерактивные запросы SSH. Локальный коммит проверяем по хешу удалённой ветки `main`.
+`BatchMode=yes` исключает интерактивные запросы SSH. Команда `git push` создала ветку `main` на GitHub. Локальный `HEAD` и `git ls-remote origin refs/heads/main` вернули один хеш: [`6ea90241129ea13ba13795f70b76c7aae627aa79`](https://github.com/TohichSd/ssh-github-wsl-lab/commit/6ea90241129ea13ba13795f70b76c7aae627aa79).
+
+![Клонирование по SSH, создание и отправка коммита, сверка хеша](evidence/04_git_push.png)
+
+После однократной загрузки нового ключа Ed25519 в агент проверка подключения, клонирование и отправка коммита прошли без интерактивного ввода пароля.
