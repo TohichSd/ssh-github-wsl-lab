@@ -4,7 +4,7 @@
 
 ## 1. Клиент OpenSSH и ключ Ed25519
 
-Проверяем версии клиента и Git. Создаём пару Ed25519 и задаём парольную фразу в запросе `ssh-keygen`.
+Наличие SSH-клиента проверялось в Ubuntu под WSL 2. Для подключения к GitHub сгенерирована пара ключей Ed25519 с парольной фразой.
 
 ```bash
 ssh -V
@@ -18,13 +18,13 @@ ssh-add -t 8h ~/.ssh/id_ed25519
 ssh-add -l
 ```
 
-Для приватного ключа установлены права `600`, для публичного ключа — `644`. Прочитать приватный ключ с пустой парольной фразой не удалось. При загрузке ключа с правильной фразой `ssh-add` показал совпадающий отпечаток.
+Для приватного ключа установлены права `600`, для публичного ключа — `644`. Попытка прочитать приватный ключ с пустой парольной фразой завершилась отказом. После ввода правильной фразы ключ загружен в агент на восемь часов. Команда `ssh-add -l` вывела тот же отпечаток, что и `ssh-keygen -lf ~/.ssh/id_ed25519.pub`.
 
 ![Проверка OpenSSH, генерация ключа и загрузка в ssh-agent](evidence/01_wsl_key.png)
 
 ## 2. Добавление публичного ключа в GitHub
 
-Скопировали содержимое `~/.ssh/id_ed25519.pub` из WSL и добавили в [Settings → SSH and GPG keys](https://github.com/settings/keys) как **Authentication Key** с названием **GitHub WSL SSH lab**.
+При регистрации использовалось содержимое файла `~/.ssh/id_ed25519.pub` из WSL. В разделе [Settings → SSH and GPG keys](https://github.com/settings/keys) ключ добавлен для аутентификации под именем **GitHub WSL SSH lab**.
 
 Отпечаток ключа в GitHub совпал с выводом `ssh-keygen -lf ~/.ssh/id_ed25519.pub`: `SHA256:cOkDH+ZlCkFyx38hQebTBFshETmwLtNDM+wijOoVaos`.
 
@@ -37,7 +37,7 @@ ssh -T git@github.com
 ssh -o BatchMode=yes -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519 -vT git@github.com
 ```
 
-GitHub вернул приветствие для `TohichSd`. Диагностический вывод подтвердил, что сервер принял именно новый ключ. Для этой проверки код выхода `1` ожидаем: GitHub подтверждает аутентификацию, но не предоставляет интерактивную оболочку. [Документация GitHub о проверке SSH](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/testing-your-ssh-connection)
+GitHub вернул приветствие для `TohichSd`. При повторной проверке диагностический вывод подтвердил, что сервер принял новый ключ. Код выхода `1` соответствует успешной аутентификации в этом тесте. [Документация GitHub о проверке SSH](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/testing-your-ssh-connection)
 
 ![Приветствие GitHub и отпечаток принятого ключа](evidence/03_ssh_test.png)
 
@@ -55,7 +55,7 @@ git rev-parse HEAD
 git ls-remote origin refs/heads/main
 ```
 
-`BatchMode=yes` исключает интерактивные запросы SSH. Команда `git push` создала ветку `main` на GitHub. Локальный `HEAD` и `git ls-remote origin refs/heads/main` вернули один хеш: [`6ea90241129ea13ba13795f70b76c7aae627aa79`](https://github.com/TohichSd/ssh-github-wsl-lab/commit/6ea90241129ea13ba13795f70b76c7aae627aa79).
+`BatchMode=yes` исключает интерактивные запросы SSH. После отправки коммита в ветку `main` локальный `HEAD` и удалённая ветка указывали на один и тот же хеш [`6ea90241129ea13ba13795f70b76c7aae627aa79`](https://github.com/TohichSd/ssh-github-wsl-lab/commit/6ea90241129ea13ba13795f70b76c7aae627aa79).
 
 ![Клонирование по SSH, создание и отправка коммита, сверка хеша](evidence/04_git_push.png)
 
